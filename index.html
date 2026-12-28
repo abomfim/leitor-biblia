@@ -64,6 +64,18 @@ section+section{margin-top:3.5rem}
 .trecho .v:not(.sel){display:none}
 .passos{display:flex;justify-content:space-between;gap:1rem;margin-top:3rem;border-top:1px solid var(--linha);padding-top:1rem}
 
+.caminho{margin:0 0 .5rem;color:var(--suave);font-size:.8125rem;line-height:1.45}
+h1.tcic{font-size:1.625rem;line-height:1.3}
+.cic h2{font-size:1rem;line-height:1.45;font-weight:600;color:var(--suave);margin:2rem 0 .5rem}
+.cic .v,.corrido .cic .v{display:block;white-space:pre-line;padding:.35em .5em .35em 3.4em}
+.cic .v .n,.corrido .cic .v .n{position:absolute;top:.35em;width:2.8em;margin:0}
+.corrido .cic .v .n span{font-size:.78em;vertical-align:baseline}
+.trecho .cic h2,.trecho .cic .epi{display:none}
+.trecho .cic .v:not(.sel){display:none}
+.epi{white-space:pre-line;font-style:italic;color:var(--suave);margin:1rem 0;padding-left:3.4em}
+.cit{color:inherit;text-decoration-color:var(--rubrica);text-underline-offset:.15em}
+.errata{display:block;margin-top:.5em}
+
 /* barra do trecho */
 #acoes{position:fixed;inset:auto 0 0;z-index:4;background:var(--barra);border-top:1px solid var(--linha);padding:.625rem 1rem calc(.625rem + env(safe-area-inset-bottom))}
 #acoes>div{max-width:42rem;margin:auto;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
@@ -94,6 +106,13 @@ dialog::backdrop{background:rgb(10 14 14/.5)}
 .livros{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.125rem .5rem}
 .livros button{text-align:left;min-height:2.75rem;padding:.25rem .5rem;border-radius:.25rem;display:flex;gap:.5rem;align-items:center;line-height:1.25}
 .livros button span{color:var(--rubrica);min-width:2.75rem;font-size:.875rem}
+.abas{display:flex;gap:.375rem;margin:.5rem 0 1rem}
+.sec{margin:1rem 0 .25rem;color:var(--suave);font-size:.8125rem;line-height:1.45}
+.item{display:flex;gap:.75rem;width:100%;min-height:2.75rem;padding:.375rem .5rem;border-radius:.25rem;text-align:left;align-items:center;line-height:1.35;font-size:.9375rem}
+.item.dentro{padding-left:1.25rem}
+.item span{color:var(--rubrica);flex:0 0 5.5rem;font-size:.875rem;font-variant-numeric:tabular-nums}
+.item:hover{background:var(--barra)}
+.item[aria-current]{background:var(--marca)}
 .caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.25rem,1fr));gap:.375rem}
 .caps.sl{grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr))}
 .caps button{min-height:2.75rem;border:1px solid var(--linha);border-radius:.25rem;font-variant-numeric:tabular-nums}
@@ -111,6 +130,7 @@ dialog::backdrop{background:rgb(10 14 14/.5)}
   .bt{padding:0 .625rem}
   h1{font-size:1.75rem}
   .v{padding-left:2.4em;padding-right:.25em}.v .n{width:2em}
+  .cic .v,.corrido .cic .v{padding-left:2.9em;padding-right:.25em}.cic .v .n,.corrido .cic .v .n{width:2.5em}.epi{padding-left:2.9em}
   .livros{grid-template-columns:1fr 1fr}
 }
 @media print{.topo,#acoes,#aviso,.passos,.nota button{display:none!important}main{max-width:none;padding:0}.v.sel{background:none}}
@@ -119,7 +139,7 @@ dialog::backdrop{background:rgb(10 14 14/.5)}
 <body>
 <header class="topo"><div>
   <button class="bt" id="abrirLivros" aria-haspopup="dialog">Livros</button>
-  <form id="busca" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Referência ou palavras" placeholder="Jo 6,51 ou palavras"></form>
+  <form id="busca" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Referência ou palavras" placeholder="Jo 6,51, CIC 1374 ou palavras"></form>
   <button class="bt" id="abrirAjustes" aria-haspopup="dialog" aria-label="Ajustes de leitura">Aa</button>
 </div></header>
 <main id="tela" tabindex="-1"></main>
@@ -141,6 +161,7 @@ dialog::backdrop{background:rgb(10 14 14/.5)}
 </div></dialog>
 
 <script type="application/json" id="dVers">null</script>
+<script type="application/json" id="dCic">null</script>
 <script type="application/json" id="dBiblia">null</script>
 <script type="module">
 /* ===== dados ===== */
@@ -154,25 +175,29 @@ const noBanco=async(modo,f)=>{const d=await banco();try{return await new Promise
 async function guardarTexto(arq){
   let d;
   try{const doc=new DOMParser().parseFromString(await arq.text(),'text/html');
-    d={biblia:JSON.parse(doc.getElementById('dBiblia').textContent),vers:JSON.parse(doc.getElementById('dVers').textContent)};
+    d={biblia:JSON.parse(doc.getElementById('dBiblia').textContent),vers:JSON.parse(doc.getElementById('dVers').textContent),cic:JSON.parse(doc.getElementById('dCic')?.textContent||'null')};
     if(Object.keys(d.biblia).length!==73||!d.biblia.Gn.capitulos[1][1]||!d.vers.divergentes)throw 0;
-  }catch{throw new Error('Este arquivo não tem o texto da Bíblia. Escolha o biblia.html, com cerca de 5 MB.')}
+  }catch{throw new Error('Este arquivo não tem o texto da Bíblia. Escolha o biblia.html, com cerca de 6 MB.')}
   try{await noBanco('readwrite',s=>s.put(d,'atual'))}catch{throw new Error('O navegador não conseguiu guardar o texto. Confira se há espaço livre e se a janela não é anônima.')}
   try{await navigator.storage.persist()}catch{}
   return d;
 }
 async function abrirTexto(){
-  if(!SEM_TEXTO)return{biblia:JSON.parse($('dBiblia').textContent),vers:JSON.parse($('dVers').textContent)};
+  if(!SEM_TEXTO)return{biblia:JSON.parse($('dBiblia').textContent),vers:JSON.parse($('dVers').textContent),cic:JSON.parse($('dCic').textContent)};
   const d=await noBanco('readonly',s=>s.get('atual')).catch(()=>null);if(d)return d;
   document.querySelector('.topo').hidden=true;
-  $('tela').innerHTML=`<h1>Leitor da Bíblia</h1><p>Falta o texto neste aparelho. Escolha o arquivo <b>biblia.html</b>. Ele fica guardado neste navegador e não é enviado para a internet.</p><p><label class="bt esc">Escolher biblia.html<input type="file" id="arq" accept=".html,text/html"></label></p><p id="estado" role="status"></p>`;
+  $('tela').innerHTML=`<h1>Leitor da Bíblia</h1><p>Falta o texto da Bíblia e do Catecismo neste aparelho. Escolha o arquivo <b>biblia.html</b>. Ele fica guardado neste navegador e não é enviado para a internet.</p><p><label class="bt esc">Escolher biblia.html<input type="file" id="arq" accept=".html,text/html"></label></p><p id="estado" role="status"></p>`;
   return new Promise(ok=>$('arq').onchange=async e=>{const a=e.target.files[0];if(!a)return;
     $('estado').textContent='Guardando o texto…';
     try{const d=await guardarTexto(a);document.querySelector('.topo').hidden=false;ok(d)}catch(x){$('estado').textContent=x.message;e.target.value=''}});
 }
 document.documentElement.dataset.tema=matchMedia('(prefers-color-scheme:dark)').matches?'escuro':'claro';
-if(SEM_TEXTO&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const {biblia:B,vers:V}=await abrirTexto();
+if(SEM_TEXTO&&'serviceWorker'in navigator){
+  const tinha=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha)avisar('Há uma versão nova do leitor. Feche e abra de novo para usar.')});
+}
+const {biblia:B,vers:V,cic:C}=await abrirTexto();       // C fica vazio se o arquivo guardado for anterior ao Catecismo
 $('dBiblia').remove();
 // Ordem católica usual: Macabeus depois de Ester (no banco, vêm depois dos Salmos).
 const LIVROS=Object.keys(B).filter(b=>!/Mc$/.test(b)||b==='Mc');LIVROS.splice(LIVROS.indexOf('Jó'),0,'1Mc','2Mc');
@@ -180,7 +205,7 @@ const NT=LIVROS.indexOf('Mt');
 const GRUPOS=[['Pentateuco','Gn','Dt'],['Históricos','Js','2Mc'],['Sapienciais','Jó','Eclo'],['Profetas','Is','Ml'],['Evangelhos e Atos','Mt','At'],['Cartas de São Paulo e Hebreus','Rm','Hb'],['Cartas católicas e Apocalipse','Tg','Ap']];
 const nCaps=b=>Object.keys(B[b].capitulos).length;
 const cap=(b,c)=>B[b].capitulos[c]||{};
-const agr=(b,c)=>((B[b].agrupados||{})[c])||{};
+const agr=(b,c)=>b==='CIC'?{}:((B[b].agrupados||{})[c])||{};
 const fim=(b,c,v)=>agr(b,c)[v]||v;               // último versículo contido no bloco v
 const PAR=/\([^()=]*=[^()]*\)/g;                    // remissões: (= Mt 12,46-50 = Lc 8,19ss)
 const temTexto=t=>t&&t!=='[]';
@@ -193,12 +218,27 @@ function chave(b,c,v){
   return 0;
 }
 
+/* ===== Catecismo =====
+   C = {secoes:[[parte, secção, capítulo, …]], itens:{número:[índice da seção, é "em resumo", texto, epígrafe]}, avisos:{número:texto}}
+   Uma página reúne os números seguidos do mesmo título (I., II., Artigo…); os subtítulos aparecem dentro dela. */
+const PAGS=[],PAG_DE={},NUMS=C?Object.keys(C.itens).length:0;
+const TITULO=/^(PRÓLOGO|\S+ PARTE|\S+ SECÇÃO|CAPÍTULO|ARTIGO|PARÁGRAFO|[IVX]+\. )/;
+for(let n=1;n<=NUMS;n++){
+  const [i,resumo]=C.itens[n],cam=C.secoes[i];let k=cam.length-1;while(k>0&&!TITULO.test(cam[k]))k--;
+  const chaveP=cam.slice(0,k+1).join('|')+resumo,u=PAGS[PAGS.length-1];
+  if(u&&u.k===chaveP)u.nums.push(n);else PAGS.push({k:chaveP,cam:cam.slice(0,k+1),nivel:k+1,resumo:!!resumo,nums:[n]});
+  PAG_DE[n]=PAGS.length-1;
+}
+const tituloPag=p=>(p.resumo?'Em resumo: ':'')+p.cam[p.cam.length-1];
+const faixaPag=p=>{const a=p.nums[0],z=p.nums[p.nums.length-1];return a===z?`${a}`:`${a}-${z}`};
+const textoDe=(b,c,v)=>b==='CIC'?C.itens[v][2]:cap(b,c)[v];
+
 /* ===== nomes dos livros ===== */
 const semAcento=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const nomeChave=s=>s.toLowerCase().replace(/^(iii|ii|i)\s+/,(_,r)=>r.length+' ').replace(/^([123])\s*[ªaº°]?\s+(?=\S)/,'$1').replace(/^([123])(são|sao|s\.)\s*/,'$1').replace(/^(são|sao|s\.)\s+/,'').replace(/[\s.]/g,'');
 const NOMES={};
 for(const b of LIVROS){NOMES[b.toLowerCase()]=b;NOMES[nomeChave(B[b].nome)]=b}
-const OUTROS={Gn:'gen',Ex:'exo exod',Lv:'lev',Nm:'num',Dt:'deut',Js:'jos',Jz:'jui',Rt:'rut',Esd:'esdr',Tb:'tob',Jt:'jdt',Est:'et',Jó:'job',Sl:'salmo sal ps',Pr:'pv prov',Ecl:'ec qo qohelet coelet coélet',Ct:'cant canticos cânticos cantico cântico',Sb:'sab',Eclo:'sir sirácida siracida sirac',Is:'isa',Jr:'jer',Lm:'lam',Br:'bar',Ez:'ezeq',Dn:'dan',Os:'oseias',Am:'amo',Ab:'abd',Mq:'miq miqueias',Hab:'hc',Zc:'zac',Mt:'mat',Mc:'mar',Lc:'luc',Jo:'joao',At:'atos',Rm:'rom',Gl:'gal',Ef:'efe',Fl:'fil flp fp',Cl:'col',Fm:'flm',Hb:'heb',Tg:'tia',Jd:'jud',Ap:'apoc',
+const OUTROS={Gn:'gen',Ex:'exo exod',Lv:'lev',Nm:'num',Dt:'deut',Js:'jos',Jz:'jui',Rt:'rut',Esd:'esdr',Tb:'tob',Jt:'jdt',Est:'et',Jó:'job',Sl:'salmo sal ps',Pr:'pv prov',Ecl:'ec qo qohelet coelet coélet',Ct:'cant canticos cânticos cantico cântico',Sb:'sab',Eclo:'sir sirácida siracida sirac',Is:'isa',Jr:'jer',Lm:'lam',Br:'bar',Ez:'ezeq',Dn:'dan',Os:'oseias',Am:'amo',Ab:'abd',Mq:'miq miqueias',Hab:'hc',Zc:'zac',Mt:'mat',Mc:'mar',Lc:'luc',Jo:'joao',At:'atos act',Rm:'rom',Gl:'gal',Ef:'efe',Fl:'fil flp fp filip',Cl:'col',Fm:'flm',Hb:'heb hebr',Tg:'tia',Jd:'jud',Ap:'apoc',
  '1Cor':'1co','2Cor':'2co','1Pd':'1pe 1ped','2Pd':'2pe 2ped','1Sm':'1sam','2Sm':'2sam','1Rs':'1re','2Rs':'2re','1Cr':'1cro','2Cr':'2cro','1Mc':'1mac','2Mc':'2mac','1Ts':'1tes','2Ts':'2tes','1Tm':'1tim','2Tm':'2tim'};
 for(const b in OUTROS)for(const n of OUTROS[b].split(' '))NOMES[n]??=b;
 // As formas sem acento entram por último: "jo" já é João, e "jó" continua Jó.
@@ -237,7 +277,7 @@ const FIM_CNBB={9:21,114:8};
 function lerRef(txt){
   let s=txt.replace(/[_+\u00a0]/g,' ').replace(/[–—−]/g,'-').trim();
   if(s.includes(':'))s=s.replace(/,/g,'.').replace(/:/g,',');
-  const partes=[],avisos=[];let b=null,ave=false,trocas=0;
+  const partes=[],avisos=[];let b=null,ave=false,trocas=0,semCic=false;
   const por=(b,c,vs)=>{const u=partes[partes.length-1];
     if(u&&u.b===b&&u.c===c&&u.sel.length&&vs.length)u.sel=[...new Set([...u.sel,...vs])].sort((x,y)=>x-y);
     else if(!(u&&u.b===b&&u.c===c&&!vs.length))partes.push({b,c,sel:[...vs]})};
@@ -263,6 +303,20 @@ function lerRef(txt){
   };
   for(let bloco of s.split(';')){
     bloco=bloco.trim();if(!bloco)continue;
+    const k=/^(?:cic|cat\.?|catecismo)(?![a-oq-zà-ú])\s*(?:n\.?º?\s*|§+\s*)?(p?)(.*)$/i.exec(bloco);
+    if(k||(b==='CIC'&&/^\d/.test(bloco))){          // CIC 597-598 | CIC 445; 465; 571 | CIC 601.605
+      b='CIC';trocas++;if(!C){semCic=true;continue}
+      const ns=(k?k[2]:bloco).trim();
+      if(!ns){partes.push({b,c:0,sel:[]});continue}
+      for(const it of ns.split(/[.,]/)){
+        const m=/^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(it);if(!m)return null;
+        const a=+m[1];let z=+(m[2]||a);if(z<a&&m[2].length<m[1].length)z=+(m[1].slice(0,-m[2].length)+m[2]);
+        if(a<1||a>NUMS||z<a){avisos.push(`O Catecismo vai do número 1 ao ${NUMS}; não encontrei ${it.trim()}.`);continue}
+        if(k&&k[1]){partes.push({b,c:PAG_DE[a],sel:[]});continue}
+        for(let n=a;n<=Math.min(z,NUMS);n++)por('CIC',PAG_DE[n],[n]);
+      }
+      continue;
+    }
     const m=/^((?:[123]|I{1,3}(?=\s))?\s*[ªº°]?\s*[^\d\s,.;()-][^\d,;()]*?)\.?\s*(?=\d|$)(.*)$/i.exec(bloco);
     if(m){const nome=m[1].trim(),am=/^sl\s*am$/i.test(nome);b=am?'Sl':achaLivro(nome);ave=am;if(!b)return null;bloco=m[2].trim();trocas++}
     if(!b)return null;
@@ -298,16 +352,19 @@ function lerRef(txt){
       }else return null;
     }
   }
-  return trocas?{partes,avisos}:null;
+  return trocas?{partes,avisos,semCic}:null;
 }
 
 /* ===== escrita de referências ===== */
 function faixas(b,c,sel){const r=[];
   for(const v of sel){const u=r[r.length-1];if(u&&v===u[1]+1)u[1]=fim(b,c,v);else r.push([v,fim(b,c,v)])}
   return r.map(([a,z])=>a===z?a:`${a}-${z}`).join('.')}
+/** Partes vizinhas do Catecismo viram uma só: 1-3 e 4-10 são citados como 1-10. */
+const unir=partes=>partes.reduce((r,p)=>{const u=r[r.length-1];if(u&&p.b==='CIC'&&u.b==='CIC'&&p.sel.length&&u.sel.length)r[r.length-1]={...u,sel:[...u.sel,...p.sel]};else r.push(p);return r},[]);
 function citar(partes){let ant='';
-  return partes.filter(p=>p.sel.length).map(p=>{
+  return unir(partes.filter(p=>p.sel.length)).map(p=>{
     let t;
+    if(p.b==='CIC'){t=faixas('CIC',0,p.sel).replace(/\./g,'; ');const s=(ant==='CIC'?'':'CIC ')+t;ant='CIC';return s}
     if(p.b==='Sl'){
       const g={};for(const v of p.sel){const [h,x]=paraCnbb(p.c,v);(g[h]??=[]).push([x,v])}
       t=Object.entries(g).map(([h,l])=>{const f=faixas('Sl',p.c,l.map(x=>x[0]));
@@ -316,7 +373,9 @@ function citar(partes){let ant='';
     const s=(p.b===ant?'':p.b+' ')+t;ant=p.b;return s}).join('; ')}
 /** Endereço de um trecho. Salmos saem como SlAM (numeração da Ave-Maria), que não deixa dúvida. */
 function endereco(partes){let ant='';
-  return'#'+encodeURI(partes.map(p=>{const s=(p.b===ant?'':p.b==='Sl'?'SlAM':p.b)+p.c+(p.sel.length?','+faixas(p.b,p.c,p.sel):'');ant=p.b;return s}).join(';'))}
+  return'#'+encodeURI(unir(partes).map(p=>{
+    if(p.b==='CIC'){const s=p.sel.length?(ant==='CIC'?'':'CIC')+faixas('CIC',0,p.sel):'CICp'+PAGS[p.c].nums[0];ant=p.sel.length?'CIC':'';return s}
+    const s=(p.b===ant?'':p.b==='Sl'?'SlAM':p.b)+p.c+(p.sel.length?','+faixas(p.b,p.c,p.sel):'');ant=p.b;return s}).join(';'))}
 
 /* ===== memória leve (tema, letra, última leitura) ===== */
 const mem={ler(k,p){try{return localStorage.getItem('biblia-'+k)??p}catch{return p}},por(k,v){try{localStorage.setItem('biblia-'+k,v)}catch{}}};
@@ -337,12 +396,29 @@ $('maior').onclick=()=>{aj.letra=Math.min(34,aj.letra+1);ajustar()};
 /* ===== tela de leitura ===== */
 let atual=[],soTrecho=false;
 const tela=$('tela');
-const titulo=(b,c)=>b==='Sl'?`Salmo ${numSalmo(c)}`:`${B[b].nome} ${c}`;
+const titulo=(b,c)=>b==='CIC'?`CIC ${faixaPag(PAGS[c])}`:b==='Sl'?`Salmo ${numSalmo(c)}`:`${B[b].nome} ${c}`;
+const NOME=r=>r[0].b==='CIC'?' · Catecismo':' · Bíblia Ave-Maria';
 /** As remissões no fim de alguns versículos, "(= Mt 12,46-50 = Lc 8,19ss)", viram links. */
 function textoHtml(t){
   return esc(t).replace(PAR,l=>`<span class="par">(${l.slice(1,-1).split('=').filter(x=>x.trim()).map(x=>{x=x.trim();const r=lerRef(x);
     return'= '+(r&&r.partes.length?`<a href="${endereco(r.partes)}">${x}</a>`:x)}).join(' ')})</span>`)}
+/** No Catecismo, as citações bíblicas entre parênteses, "(cf. 1 Cor 15, 28)", viram links para a Bíblia. */
+function citacoes(t){return esc(t).replace(/\(([^()]{3,120})\)/g,(tudo,x)=>{
+  if(!/\d/.test(x))return tudo;
+  const r=lerRef(x.replace(/^\s*cfr?\.?\s+/i,'').replace(/;\s*cfr?\.?\s+/gi,'; '));
+  return r&&r.partes.length&&!r.avisos.length&&!r.partes.some(p=>p.b==='CIC')?`(<a class="cit" href="${endereco(r.partes)}">${x}</a>)`:tudo})}
+function pagHtml(p,i){
+  const g=PAGS[p.c],S=new Set(p.sel),alto=g.cam.slice(0,-1);let sub='';
+  let h=`<section>${alto.length?`<p class="caminho">${alto.map(esc).join(' › ')}</p>`:''}<h1 class="tcic">${g.resumo?'<b>Em resumo</b> ':''}${esc(g.cam[g.cam.length-1])}</h1><div class="texto cic">`;
+  for(const n of g.nums){
+    const [k,,t,epi]=C.itens[n],s=C.secoes[k].slice(g.nivel).join(' › ');
+    if(s!==sub){sub=s;if(s)h+=`<h2>${esc(s)}</h2>`}
+    if(epi)h+=`<p class="epi">${citacoes(epi)}</p>`;
+    h+=`<p class="v${S.has(n)?' sel':''}" data-i="${i}" data-v="${n}"><button class="n" aria-pressed="${S.has(n)}" aria-label="Número ${n}"><span>${n}</span></button>${citacoes(t)}${C.avisos[n]?`<span class="par errata">${esc(C.avisos[n])}</span>`:''}</p>`;
+  }
+  return h+'</div></section>'}
 function capHtml(p,i){
+  if(p.b==='CIC')return pagHtml(p,i);
   const {b,c,sel}=p,k=`${b} ${c}`,S=new Set(sel);let h=`<section><h1>`;
   if(b==='Sl')h+=`Salmo <b>${c}</b>${rotuloCnbb(c)===String(c)?'':` <small>(${rotuloCnbb(c)} na CNBB)</small>`}`;
   else h+=`${esc(B[b].nome)} <b>${c}</b>`;
@@ -361,7 +437,8 @@ function capHtml(p,i){
       :`<p class="v falta"><span class="n"><span>${n}</span></span>Versículo sem texto no banco de dados.</p> `;
   }
   return h+'</div></section>'}
-function vizinho(p,d){let i=LIVROS.indexOf(p.b),c=p.c+d;
+function vizinho(p,d){if(p.b==='CIC')return PAGS[p.c+d]?{b:'CIC',c:p.c+d,sel:[]}:null;
+  let i=LIVROS.indexOf(p.b),c=p.c+d;
   if(c<1){i--;if(i<0)return null;c=nCaps(LIVROS[i])}else if(c>nCaps(p.b)){i++;if(i>=LIVROS.length)return null;c=1}
   return{b:LIVROS[i],c,sel:[]}}
 function mostrarLeitura(r,avisos){
@@ -370,10 +447,10 @@ function mostrarLeitura(r,avisos){
   tela.innerHTML=avisos.map(a=>`<p class="nota">${a}</p>`).join('')+r.map(capHtml).join('')+
     `<nav class="passos" aria-label="Capítulos">${ant?`<a id="ant" href="${endereco([ant])}">← ${titulo(ant.b,ant.c)}</a>`:'<span></span>'}${pro?`<a id="pro" href="${endereco([pro])}">${titulo(pro.b,pro.c)} →</a>`:''}</nav>`;
   const t=titulo(r[0].b,r[0].c);
-  $('abrirLivros').textContent=r[0].b==='Sl'?`Sl ${r[0].c}`:`${r[0].b} ${r[0].c}`;
+  $('abrirLivros').textContent=r[0].b==='CIC'?`CIC ${r[0].sel[0]||PAGS[r[0].c].nums[0]}`:r[0].b==='Sl'?`Sl ${r[0].c}`:`${r[0].b} ${r[0].c}`;
   $('abrirLivros').setAttribute('aria-label','Escolher livro e capítulo. Aberto: '+t);
   soTrecho=false;barra();
-  document.title=(citar(r)||t)+' · Bíblia Ave-Maria';
+  document.title=(citar(r)||t)+NOME(r);
   const s=tela.querySelector('.sel');
   if(s&&s.previousElementSibling)s.scrollIntoView({block:'start'});else scrollTo(0,0);
 }
@@ -389,7 +466,7 @@ tela.addEventListener('click',e=>{
   p.classList.toggle('sel',!tem);p.querySelector('.n').setAttribute('aria-pressed',!tem);
   gravar();barra()});
 function gravar(){hash=endereco(atual);try{history.replaceState(null,'',hash)}catch{}mem.por('ultima',hash);
-  document.title=(citar(atual)||titulo(atual[0].b,atual[0].c))+' · Bíblia Ave-Maria'}
+  document.title=(citar(atual)||titulo(atual[0].b,atual[0].c))+NOME(atual)}
 $('limpar').onclick=()=>{atual.forEach(p=>p.sel=[]);tela.querySelectorAll('.sel').forEach(p=>{p.classList.remove('sel');p.querySelector('.n').setAttribute('aria-pressed',false)});gravar();barra();tela.focus({preventScroll:true})};
 $('soTrecho').onclick=()=>{soTrecho=!soTrecho;barra();const s=tela.querySelector('.sel');if(soTrecho)scrollTo(0,0);else if(s)s.scrollIntoView({block:'start'})};
 
@@ -401,22 +478,30 @@ async function copiar(t,ok){
     const foi=document.execCommand('copy');a.remove();if(!foi){avisar('O navegador não deixou copiar.');return}}
   avisar(ok)}
 $('copTexto').onclick=()=>{
-  const ls=atual.filter(p=>p.sel.length).map(p=>p.sel.map((v,i)=>(i&&v>fim(p.b,p.c,p.sel[i-1])+1?'[…] ':'')+cap(p.b,p.c)[v].replace(PAR,'').trim()).join(' '));
-  copiar(`${ls.join('\n[…]\n')}\n(${citar(atual)}, Bíblia Ave-Maria)`,'Texto copiado, com a referência.')};
+  const sels=atual.filter(p=>p.sel.length),bib=sels.some(p=>p.b!=='CIC');
+  const ls=sels.map(p=>p.b==='CIC'?p.sel.map(v=>textoDe(p.b,p.c,v).trim()).join('\n'):p.sel.map((v,i)=>(i&&v>fim(p.b,p.c,p.sel[i-1])+1?'[…] ':'')+cap(p.b,p.c)[v].replace(PAR,'').trim()).join(' '));
+  copiar(`${ls.join(bib?'\n[…]\n':'\n')}\n(${citar(atual)}${bib?', Bíblia Ave-Maria':''})`,'Texto copiado, com a referência.')};
 $('copLink').onclick=()=>copiar(location.href.split('#')[0]+endereco(atual),location.protocol==='file:'?'Link copiado. Ele só abre neste computador.':'Link copiado.');
 
 /* ===== busca ===== */
-const FILTROS={tudo:['Toda a Bíblia',()=>true],at:['Antigo Testamento',b=>LIVROS.indexOf(b)<NT],nt:['Novo Testamento',b=>LIVROS.indexOf(b)>=NT],ev:['Evangelhos',b=>['Mt','Mc','Lc','Jo'].includes(b)]};
-let indice=null;
+const FILTROS={tudo:['Toda a Bíblia',()=>true],cic:['Catecismo',null],at:['Antigo Testamento',b=>LIVROS.indexOf(b)<NT],nt:['Novo Testamento',b=>LIVROS.indexOf(b)>=NT],ev:['Evangelhos',b=>['Mt','Mc','Lc','Jo'].includes(b)]};
+let indice=null,indCic=null;
 // Troca letra por letra, para que as posições sejam as mesmas do texto original.
 const limpo=s=>Array.from(s.normalize('NFC').toLowerCase(),ch=>{const x=semAcento(ch);return x.length===ch.length&&/[a-z0-9]/.test(x)?x:' '.repeat(ch.length)}).join('');
 function montarIndice(){indice=[];for(const b of LIVROS)for(const c in B[b].capitulos){const C=B[b].capitulos[c];for(const v in C)if(temTexto(C[v]))indice.push({b,c:+c,v:+v,t:limpo(C[v].replace(PAR,x=>' '.repeat(x.length)))})}}
-function termos(q,prefixo){const r=[];
+/** O Catecismo é a edição de Portugal: "batismo" também acha "baptismo", "ação" acha "acção", "onipotente" acha "omnipotente". */
+const grafias=p=>p.replace(/([a-z])[cp](?=[tc])/g,'$1').replace(/omn/g,'on').replace(/([a-z])(?=[tc])/g,'$1[cp]?').replace(/on(?=[a-z])/g,'om?n');
+function termos(q,prefixo,pt){const r=[];
   for(const m of q.matchAll(/["“”]([^"“”]+)["“”]?|([^\s"“”]+)/g)){
     const curinga=!m[1]&&(prefixo||m[2].endsWith('*')),p=limpo(m[1]||m[2]).trim().split(/ +/).join(' +');
-    if(p)r.push('(?<![a-z0-9])'+p+(curinga?'[a-z0-9]*':'(?![a-z0-9])'))}
+    if(p)r.push('(?<![a-z0-9])'+(pt?p.split(' +').map(grafias).join(' +'):p)+(curinga?'[a-z0-9]*':'(?![a-z0-9])'))}
   return r}
 function procurar(q,em){
+  if(em==='cic'){
+    indCic??=Array.from({length:NUMS},(_,i)=>({b:'CIC',c:PAG_DE[i+1],v:i+1,t:limpo(C.itens[i+1][2])}));
+    for(const pre of[false,true]){const ts=termos(q,pre,true);if(!ts.length)return{l:[],ts,pre};
+      const rs=ts.map(t=>new RegExp(t)),l=indCic.filter(x=>rs.every(r=>r.test(x.t)));if(l.length||pre)return{l,ts,pre}}
+  }
   if(!indice)montarIndice();
   const f=(FILTROS[em]||[0,b=>b===em])[1];
   for(const pre of[false,true]){
@@ -424,18 +509,21 @@ function procurar(q,em){
     const rs=ts.map(t=>new RegExp(t)),l=indice.filter(x=>f(x.b)&&rs.every(r=>r.test(x.t)));
     if(l.length||pre)return{l,ts,pre};
   }}
-function grifar(x,ts){const o=cap(x.b,x.c)[x.v],re=new RegExp(ts.join('|'),'g');let h='',p=0;
+function grifar(x,ts){const o=textoDe(x.b,x.c,x.v),re=new RegExp(ts.join('|'),'g');let h='',p=0;
   for(const m of x.t.matchAll(re)){h+=esc(o.slice(p,m.index))+'<mark>'+esc(o.slice(m.index,m.index+m[0].length))+'</mark>';p=m.index+m[0].length}
   return h+esc(o.slice(p))}
 function mostrarBusca(q,em){
-  const {l,ts,pre}=procurar(q,em),livro=achaLivro(q),PAG=100;atual=[];soTrecho=false;barra();
+  if(!C&&em==='cic'){faltaCic();return}
+  const {l,ts,pre}=procurar(q,em),cic=em==='cic',livro=cic?null:achaLivro(q),PAG=100;
+  const outro=!C||!['tudo','cic'].includes(em)?0:procurar(q,cic?'tudo':'cic'),nOutro=outro&&!outro.pre?outro.l.length:0;atual=[];soTrecho=false;barra();
   $('q').value=q;$('abrirLivros').textContent='Livros';$('abrirLivros').removeAttribute('aria-label');
   document.title=`${q} · Bíblia Ave-Maria`;
-  const ops=Object.entries(FILTROS).map(([k,f])=>[k,f[0]]).concat(LIVROS.map(b=>[b,B[b].nome]));
-  tela.innerHTML=`<h1>${esc(q)}</h1><div class="filtro"><label>Procurar em <select id="em">${ops.map(([k,n])=>`<option value="${k}"${k===em?' selected':''}>${esc(n)}</option>`).join('')}</select></label><span role="status">${l.length?`${l.length.toLocaleString('pt-BR')} ${l.length>1?'versículos':'versículo'}`:'Nenhum versículo'}</span></div>`+
+  const ops=Object.entries(FILTROS).filter(([k])=>k!=='cic'||C).map(([k,f])=>[k,f[0]]).concat(LIVROS.map(b=>[b,B[b].nome]));
+  tela.innerHTML=`<h1>${esc(q)}</h1><div class="filtro"><label>Procurar em <select id="em">${ops.map(([k,n])=>`<option value="${k}"${k===em?' selected':''}>${esc(n)}</option>`).join('')}</select></label><span role="status">${l.length?`${l.length.toLocaleString('pt-BR')} ${cic?l.length>1?'números':'número':l.length>1?'versículos':'versículo'}`:cic?'Nenhum número':'Nenhum versículo'}</span></div>`+
     (livro?`<p class="nota"><a href="${endereco([{b:livro,c:1,sel:[]}])}">Abrir o livro ${esc(B[livro].nome)}</a></p>`:'')+
-    (pre&&l.length?'<p class="nota">Nenhum versículo tem essas palavras exatas. Aqui estão os que têm palavras começadas assim.</p>':'')+
-    (l.length?'':'<p>Confira a grafia ou use menos palavras. Para uma frase exata, use aspas: “pão da vida”. Para palavras com o mesmo começo, use asterisco: misericord*. Para abrir um trecho, escreva a referência: Jo 6,51.</p>')+
+    (nOutro?`<p class="nota"><a href="#busca=${encodeURIComponent(q)}${cic?'':'&em=cic'}">${cic?'Ver na Bíblia':'Ver no Catecismo'}: ${nOutro.toLocaleString('pt-BR')} ${cic?nOutro>1?'versículos':'versículo':nOutro>1?'números':'número'}</a></p>`:'')+
+    (pre&&l.length?`<p class="nota">Nenhum ${cic?'número':'versículo'} tem essas palavras exatas. Aqui estão os que têm palavras começadas assim.</p>`:'')+
+    (l.length?'':'<p>Confira a grafia ou use menos palavras. Para uma frase exata, use aspas: “pão da vida”. Para palavras com o mesmo começo, use asterisco: misericord*. Para abrir um trecho, escreva a referência: Jo 6,51 ou CIC 1374.</p>')+
     '<ol class="res" id="res"></ol><button class="bt" id="mais" hidden></button>';
   let n=0;const mais=()=>{$('res').insertAdjacentHTML('beforeend',l.slice(n,n+=PAG).map(x=>{const p=[{b:x.b,c:x.c,sel:[x.v]}];return`<li><a href="${endereco(p)}"><b>${citar(p)}</b><span class="texto">${grifar(x,ts)}</span></a></li>`}).join(''));
     $('mais').hidden=n>=l.length;$('mais').textContent=`Mostrar mais ${Math.min(PAG,l.length-n)}`};
@@ -444,9 +532,19 @@ function mostrarBusca(q,em){
   const y=rolagem[location.hash];scrollTo(0,0);if(y){while(n<l.length&&document.body.scrollHeight<y+innerHeight)mais();scrollTo(0,y)}
 }
 const irBusca=(q,em)=>{const h=`#busca=${encodeURIComponent(q)}${em&&em!=='tudo'?'&em='+encodeURIComponent(em):''}`;delete rolagem[h];ir(h)};
-$('busca').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;$('q').blur();
-  const r=/\d/.test(q)||NOMES[nomeChave(q)]&&q.length<=4?lerRef(q):null;
+$('busca').onsubmit=e=>{e.preventDefault();let q=$('q').value.trim();if(!q)return;$('q').blur();
+  if(C&&/^\d+(\s*[-.;,]\s*\d+)*$/.test(q))q='CIC '+q;          // só números: Catecismo
+  const r=/\d/.test(q)||/^cic$/i.test(q)||NOMES[nomeChave(q)]&&q.length<=4?lerRef(q):null;
   if(r)ir('#'+encodeURIComponent(q));else irBusca(q,'tudo')};
+
+/** O aparelho tem um biblia.html antigo, sem o Catecismo: pede o novo e volta para o mesmo endereço. */
+function faltaCic(){
+  atual=[];soTrecho=false;barra();$('abrirLivros').textContent='Livros';$('abrirLivros').removeAttribute('aria-label');document.title='Catecismo';
+  tela.innerHTML=SEM_TEXTO?`<h1>Falta o Catecismo neste aparelho</h1><p>O texto guardado aqui só tem a Bíblia. Escolha o <b>biblia.html</b> novo, com cerca de 6 MB, e esta página abre em seguida.</p><p><label class="bt esc">Escolher biblia.html<input type="file" id="arqCic" accept=".html,text/html"></label></p><p id="estado" role="status"></p>`:'<h1>Este arquivo não tem o Catecismo</h1><p>Gere o biblia.html de novo com o gerar.py.</p>';
+  scrollTo(0,0);
+  if(SEM_TEXTO)$('arqCic').onchange=async e=>{const a=e.target.files[0];if(!a)return;$('estado').textContent='Guardando o texto…';
+    try{const d=await guardarTexto(a);if(!d.cic)throw new Error('Este biblia.html ainda é o antigo, sem o Catecismo. Escolha o novo.');location.reload()}catch(x){$('estado').textContent=x.message;e.target.value=''}};
+}
 
 /* ===== endereços ===== */
 let hash='';const rolagem={};
@@ -459,8 +557,9 @@ function rota(){
   hash=h;$('q').value='';
   if(!t){const u=mem.ler('ultima','');t=u&&u.length>1?decodeURIComponent(u.slice(1)):'Gn1'}
   const r=lerRef(t);
+  if(r&&r.semCic&&!r.partes.length){faltaCic();return}
   if(!r||!r.partes.length){
-    const a=r&&r.avisos.length?r.avisos.map(esc):[`Não reconheci a referência “${esc(t)}”. Exemplos: Jo 6,51 · Lc 22,19-20 · Sl 22(23),1.`];
+    const a=r&&r.avisos.length?r.avisos.map(esc):[`Não reconheci a referência “${esc(t)}”. Exemplos: Jo 6,51 · Lc 22,19-20 · Sl 22(23),1 · CIC 597-598.`];
     atual=[];barra();$('abrirLivros').textContent='Livros';$('abrirLivros').removeAttribute('aria-label');document.title='Bíblia Ave-Maria';
     tela.innerHTML=`<h1>Referência não encontrada</h1>${a.map(x=>`<p class="nota">${x}</p>`).join('')}`;$('q').value=t;scrollTo(0,0);return}
   const avisos=r.avisos.map(esc);
@@ -473,9 +572,33 @@ function rota(){
 addEventListener('hashchange',rota);
 
 /* ===== livros e capítulos ===== */
+const abas=qual=>`<div class="abas"><button class="bt" data-aba="biblia" aria-pressed="${qual==='biblia'}">Bíblia</button><button class="bt" data-aba="cic" aria-pressed="${qual==='cic'}">Catecismo</button></div>`;
+// Capítulos do Catecismo: páginas seguidas com a mesma parte, secção e capítulo.
+const CAPS=[];PAGS.forEach((p,i)=>{const cam=p.cam.filter((x,j)=>!j||/^(\S+ SECÇÃO|CAPÍTULO)/.test(x)),k=cam.join('|'),u=CAPS[CAPS.length-1];if(u&&u.k===k)u.pags.push(i);else CAPS.push({k,cam,pags:[i]})});
+const faixaCap=c=>faixaPag({nums:[PAGS[c.pags[0]].nums[0],PAGS[c.pags.at(-1)].nums.at(-1)]});
+function verCic(){
+  $('tLivros').textContent='Catecismo da Igreja Católica';$('voltarLivros').hidden=true;
+  let parte='',sec='',h=abas('cic');
+  if(!C)h+='<p>O texto guardado neste aparelho não tem o Catecismo.</p><p><button class="bt" data-falta>Carregar o Catecismo</button></p>';
+  CAPS.forEach((c,i)=>{const [p,s,k]=c.cam;
+    if(p!==parte){parte=p;sec='';h+=`<h3>${esc(p)}</h3>`}
+    if(k&&s!==sec)h+=`<p class="sec">${esc(s)}</p>`;
+    sec=s||'';h+=`<button class="item${k?' dentro':''}" data-cap="${i}"${atual[0]&&atual[0].b==='CIC'&&c.pags.includes(atual[0].c)?' aria-current="true"':''}><span>${faixaCap(c)}</span>${esc(k||s||p)}</button>`});
+  if(C)h+='<p class="sec">Edição portuguesa, do site do Vaticano.</p>';
+  $('cLivros').innerHTML=h;
+}
+function verPags(i){
+  const c=CAPS[i];$('tLivros').textContent=`CIC ${faixaCap(c)}`;$('voltarLivros').hidden=false;$('voltarLivros').textContent='Catecismo';
+  const base=c.cam.length;
+  $('cLivros').innerHTML=`<p class="sec">${esc(c.cam.at(-1))}</p>`+c.pags.map((n,j)=>{const p=PAGS[n],ant=j?PAGS[c.pags[j-1]].cam:c.cam;let h='';
+    p.cam.slice(base,-1).forEach((x,q)=>{if(ant[base+q]!==x)h+=`<p class="sec">${esc(x)}</p>`});
+    return h+`<button class="item${p.cam.length>base+1?' dentro':''}" data-pag="${n}"${atual[0]&&atual[0].b==='CIC'&&atual[0].c===n?' aria-current="true"':''}><span>${faixaPag(p)}</span>${p.resumo?'Em resumo':esc(p.cam.at(-1))}</button>`}).join('');
+  $('livros').scrollTop=0;($('cLivros').querySelector('[aria-current]')||$('cLivros').querySelector('button')).focus({preventScroll:true});
+}
 function verLivros(){
+  $('voltarLivros').textContent='Livros';
   $('tLivros').textContent='Livros da Bíblia';$('voltarLivros').hidden=true;
-  $('cLivros').innerHTML=GRUPOS.map(([n,a,z])=>`<h3>${n}</h3><div class="livros">${LIVROS.slice(LIVROS.indexOf(a),LIVROS.indexOf(z)+1).map(b=>`<button data-b="${b}"${atual[0]&&atual[0].b===b?' aria-current="true"':''}><span>${b}</span>${esc(B[b].nome)}</button>`).join('')}</div>`).join('');
+  $('cLivros').innerHTML=abas('biblia')+GRUPOS.map(([n,a,z])=>`<h3>${n}</h3><div class="livros">${LIVROS.slice(LIVROS.indexOf(a),LIVROS.indexOf(z)+1).map(b=>`<button data-b="${b}"${atual[0]&&atual[0].b===b?' aria-current="true"':''}><span>${b}</span>${esc(B[b].nome)}</button>`).join('')}</div>`).join('');
 }
 function verCaps(b){
   if(nCaps(b)===1){$('livros').close();ir(endereco([{b,c:1,sel:[]}]));return}
@@ -484,10 +607,14 @@ function verCaps(b){
   $('cLivros').dataset.b=b;$('livros').scrollTop=0;
   ($('cLivros').querySelector('[aria-current]')||$('cLivros').querySelector('button')).focus({preventScroll:true});
 }
-$('abrirLivros').onclick=()=>{verLivros();$('livros').showModal();const a=$('cLivros').querySelector('[aria-current]');if(a){a.focus();a.scrollIntoView({block:'center'})}};
-$('voltarLivros').onclick=()=>{verLivros();$('livros').scrollTop=0;$('cLivros').querySelector('button').focus()};
+$('abrirLivros').onclick=()=>{if(atual[0]&&atual[0].b==='CIC')verCic();else verLivros();$('livros').showModal();const a=$('cLivros').querySelector('[aria-current]');if(a){a.focus();a.scrollIntoView({block:'center'})}};
+$('voltarLivros').onclick=()=>{if($('voltarLivros').textContent==='Catecismo')verCic();else verLivros();$('livros').scrollTop=0;$('cLivros').querySelector('button').focus()};
 $('cLivros').onclick=e=>{const x=e.target.closest('button');if(!x)return;
-  if(x.dataset.b)verCaps(x.dataset.b);else{$('livros').close();ir(endereco([{b:$('cLivros').dataset.b,c:+x.dataset.c,sel:[]}]))}};
+  if(x.dataset.aba){if(x.dataset.aba==='cic')verCic();else verLivros();$('livros').scrollTop=0;$('cLivros').querySelector('[aria-pressed=true]').focus()}
+  else if('falta'in x.dataset){$('livros').close();ir('#CIC')}
+  else if(x.dataset.cap)verPags(+x.dataset.cap);
+  else if(x.dataset.pag){$('livros').close();ir(endereco([{b:'CIC',c:+x.dataset.pag,sel:[]}]))}
+  else if(x.dataset.b)verCaps(x.dataset.b);else{$('livros').close();ir(endereco([{b:$('cLivros').dataset.b,c:+x.dataset.c,sel:[]}]))}};
 $('abrirAjustes').onclick=()=>$('ajustes').showModal();
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-fechar]'))d.close()}));
 

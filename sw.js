@@ -1,4 +1,4 @@
-const CACHE = 'leitor-biblia-5fa325d932a1';
+const CACHE = 'leitor-biblia-a5b3fb7f7a92';
 const ARQUIVOS = ['./', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(a => new Request(a, {cache: 'reload'})))).then(() => self.skipWaiting())));
